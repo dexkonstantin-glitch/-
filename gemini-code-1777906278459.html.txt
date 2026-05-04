@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Pro | Догляд та Стиль</title>
+    <!-- Підключення шрифтів та іконок -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #c5a059;
+            --dark: #121212;
+            --grey: #1f1f1f;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background-color: var(--dark);
+            color: var(--white);
+        }
+
+        /* Навігація */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: rgba(0,0,0,0.9);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .logo { font-size: 24px; font-weight: bold; color: var(--gold); letter-spacing: 2px; }
+        
+        .cart-icon { cursor: pointer; position: relative; font-size: 20px; }
+        .cart-count {
+            position: absolute; top: -10px; right: -10px;
+            background: var(--gold); color: black;
+            border-radius: 50%; padding: 2px 6px; font-size: 12px;
+        }
+
+        /* Герой-секція */
+        .hero {
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero h1 { font-size: 48px; margin-bottom: 10px; }
+        .hero p { color: var(--gold); font-size: 18px; text-transform: uppercase; }
+
+        /* Магазин */
+        .shop-container { padding: 50px 5%; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+
+        .product-card {
+            background: var(--grey);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .product-card:hover { border-color: var(--gold); transform: translateY(-5px); }
+
+        .product-img { width: 100%; height: 250px; object-fit: cover; border-radius: 4px; margin-bottom: 15px; }
+
+        .product-card h3 { margin: 10px 0; font-size: 20px; }
+        .price { color: var(--gold); font-weight: bold; font-size: 22px; display: block; margin-bottom: 15px; }
+
+        .add-btn {
+            background: var(--gold); color: black; border: none;
+            padding: 12px 25px; border-radius: 4px; cursor: pointer;
+            font-weight: bold; width: 100%; transition: 0.3s;
+        }
+
+        .add-btn:hover { background: #b08d4a; }
+
+        /* Модальне вікно кошика */
+        #cart-modal {
+            display: none; position: fixed; right: 0; top: 0; width: 350px; height: 100%;
+            background: var(--grey); z-index: 2000; box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+            padding: 20px; overflow-y: auto;
+        }
+
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+
+        .close-cart { cursor: pointer; color: var(--gold); font-size: 24px; margin-bottom: 20px; display: block; }
+        
+        .checkout-btn {
+            background: #27ae60; color: white; width: 100%; border: none;
+            padding: 15px; border-radius: 4px; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">BARBER PRO</div>
+    <div class="cart-icon" onclick="toggleCart()">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="cart-count" id="cart-count">0</span>
+    </div>
+</header>
+
+<div class="hero">
+    <h1>ПРЕМІУМ ДОГЛЯД</h1>
+    <p>Тільки для справжніх чоловіків</p>
+</div>
+
+<div class="shop-container" id="shop">
+    <!-- Товари генеруються через JS -->
+</div>
+
+<!-- Кошик -->
+<div id="cart-modal">
+    <span class="close-cart" onclick="toggleCart()">× Закрити</span>
+    <h2>Ваше замовлення</h2>
+    <div id="cart-items"></div>
+    <p>Разом: <span id="cart-total">0</span> грн</p>
+    <button class="checkout-btn" onclick="checkout()">Оформити замовлення</button>
+</div>
+
+<script>
+    const products = [
+        { id: 1, name: "Шампунь для бороди", price: 450, img: "https://images.unsplash.com/photo-1550346123-649033306947?auto=format&fit=crop&w=500&q=80" },
+        { id: 2, name: "Масло для стилізації", price: 380, img: "https://images.unsplash.com/photo-1626285861696-9f0bf5a49c6d?auto=format&fit=crop&w=500&q=80" },
+        { id: 3, name: "Глина для волосся", price: 520, img: "https://images.unsplash.com/photo-1590159413000-888989749506?auto=format&fit=crop&w=500&q=80" },
+        { id: 4, name: "Тонік після гоління", price: 300, img: "https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=500&q=80" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('barber_cart')) || [];
+
+    function renderProducts() {
+        const shop = document.getElementById('shop');
+        shop.innerHTML = products.map(p => `
+            <div class="product-card">
+                <img src="${p.img}" class="product-img" alt="${p.name}">
+                <h3>${p.name}</h3>
+                <span class="price">${p.price} грн</span>
+                <button class="add-btn" onclick="addToCart(${p.id})">Додати в кошик</button>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        const item = products.find(p => p.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    function updateCart() {
+        localStorage.setItem('barber_cart', JSON.stringify(cart));
+        document.getElementById('cart-count').innerText = cart.length;
+        
+        const itemsList = document.getElementById('cart-items');
+        itemsList.innerHTML = cart.map((item, index) => `
+            <div class="cart-item">
+                <span>${item.name}</span>
+                <span>${item.price} грн</span>
+                <i class="fas fa-trash" style="color:#e74c3c; cursor:pointer" onclick="removeFromCart(${index})"></i>
+            </div>
+        `).join('');
+
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById('cart-total').innerText = total;
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    function toggleCart() {
+        const modal = document.getElementById('cart-modal');
+        modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function checkout() {
+        if(cart.length === 0) return alert("Кошик порожній!");
+        alert("Дякуємо! Ваше замовлення прийнято. (Це демо-версія)");
+        cart = [];
+        updateCart();
+        toggleCart();
+    }
+
+    renderProducts();
+    updateCart();
+</script>
+
+</body>
+</html>
